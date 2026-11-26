@@ -4,6 +4,8 @@
 >
 > ✅ 已在本机 **JDK 25 + Tomcat 11.0.22 + MySQL 8.0.46** 上完成构建、部署、登录、全部页面与核心操作验证。  
 > 当前运行地址：<http://localhost:8080/campus-trade-admin/>（若已停止，运行 `scripts\start-server.bat` 即可）。
+>
+> 📄 八次课程的实验报告见 **[实验报告/](实验报告/)** 目录（每份文档末尾已嵌入源码压缩包，双击可解压）。
 
 ![数据看板](docs/screenshots/dashboard.png)
 
