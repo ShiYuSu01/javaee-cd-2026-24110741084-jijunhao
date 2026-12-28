@@ -33,7 +33,7 @@
 
 | 层次 | 技术 | 版本 |
 | --- | --- | --- |
-| JDK | Oracle JDK | 25.0.4.1（项目编译目标 Java 21） |
+| JDK | Oracle JDK | 25.0.4.1（编译目标 Java 21） |
 | Web 容器 | Apache Tomcat | 11.0.22 |
 | Web 规范 | Jakarta Servlet / JSP / JSTL | 6.1 / 3.1 / 3.0 |
 | 数据库 | MySQL Community Server | 8.0.46 |
@@ -43,6 +43,11 @@
 | 构建 | Apache Maven | 3.9.16 |
 | IDE | IntelliJ IDEA Ultimate | 2025.3.3 |
 | 前端 | 原生 HTML / CSS / JavaScript | 无 Node、无 CDN 依赖 |
+
+> 数据库说明（完整）：本项目实际使用 **MySQL Community Server 8.0.46**（`mysql --version` 实测），
+> 数据库名 `campus_trade`，字符集 utf8mb4；连接地址写在 `src/main/resources/db.properties`，
+> 可用环境变量 `CAMPUS_DB_URL` / `CAMPUS_DB_USER` / `CAMPUS_DB_PASSWORD` 覆盖。
+> `pom.xml` 的编译目标是 `maven.compiler.release=21`（使用 JDK 25 运行）。
 
 ## 四、快速启动（本机已验证）
 

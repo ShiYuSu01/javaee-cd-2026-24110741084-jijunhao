@@ -9,16 +9,22 @@ SET NAMES utf8mb4;
 USE campus_trade;
 
 -- 用户 -------------------------------------------------------
-INSERT IGNORE INTO t_user
-(id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
-VALUES
-(1, 'admin', 'pbkdf2$120000$fe4807c9425eb0c83d371fb5d63c75ef$39d1bbde96ed18b66417f21ce1deeaf85d1733d56e483bf7193fae9ba20e7211', '平台管理员', '13800000000', 'admin@campus.edu.cn', 'ADMIN', 'ACTIVE', 100, '行政楼', NOW(), DATE_SUB(NOW(), INTERVAL 120 DAY)),
-(2, 'linxia', 'pbkdf2$120000$90fc047bd7ac554c24549f4315cc2aa5$37451749e7a00c51dbe6ac8bdc480faeeae09e2dfefad487d0fecdbac012be1e', '林晓', '13800000002', 'linxia@campus.edu.cn', 'USER', 'ACTIVE', 98, '东区 3 号楼', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 96 DAY)),
-(3, 'chenyu', 'pbkdf2$120000$6b6cc8bbd768494764c2577c8795bbf9$d5f0a9c695ed05a55f3ccfa159fc8c1646a58e88a5d032773361ec43abc67981', '陈宇', '13800000003', 'chenyu@campus.edu.cn', 'USER', 'ACTIVE', 92, '西区 1 号楼', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 80 DAY)),
-(4, 'zhaolei', 'pbkdf2$120000$6d894f5d08c3f697297164b036f5cce2$e1e6509e856eb7f0bd99311527173b973255969878b195d520ff09c6e39b4c81', '赵磊', '13800000004', 'zhaolei@campus.edu.cn', 'USER', 'ACTIVE', 95, '南区 5 号楼', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 70 DAY)),
-(5, 'sunqi', 'pbkdf2$120000$5cda0b171b62689aff9bb9e4f3ca2334$7da7afadc20b37ed957d7795a3092f12918cc5d935556e0f34f7aef600e46e11', '孙琪', '13800000005', 'sunqi@campus.edu.cn', 'USER', 'ACTIVE', 88, '北区 2 号楼', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY)),
-(6, 'wujia', 'pbkdf2$120000$53e48dc10bed471c6a2469b8e0ed4f2b$725e97da88e526e44296aee909d7292dfbaecf98431f6d17c35c538f6273a25f', '吴佳', '13800000006', 'wujia@campus.edu.cn', 'USER', 'ACTIVE', 91, '东区 8 号楼', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY)),
-(7, 'baduser', 'pbkdf2$120000$09efb0c74b30b6a78b251b8519fc3bb8$c7e351c2bb01ccd51e074e1c3f99d707d3b2b99a321853fb108d56ad46b18d34', '郑某', '13800000007', 'baduser@campus.edu.cn', 'USER', 'ACTIVE', 55, '西区 6 号楼', DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY));
+-- 用户：逐条 INSERT，便于核对与执行（原本为一条多行 INSERT）
+-- 共 7 个用户：admin / linxia / chenyu / zhaolei / sunqi / wujia / baduser
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (1, 'admin', 'pbkdf2$120000$fe4807c9425eb0c83d371fb5d63c75ef$39d1bbde96ed18b66417f21ce1deeaf85d1733d56e483bf7193fae9ba20e7211', '平台管理员', '13800000000', 'admin@campus.edu.cn', 'ADMIN', 'ACTIVE', 100, '行政楼', NOW(), DATE_SUB(NOW(), INTERVAL 120 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (2, 'linxia', 'pbkdf2$120000$90fc047bd7ac554c24549f4315cc2aa5$37451749e7a00c51dbe6ac8bdc480faeeae09e2dfefad487d0fecdbac012be1e', '林晓', '13800000002', 'linxia@campus.edu.cn', 'USER', 'ACTIVE', 98, '东区 3 号楼', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 96 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (3, 'chenyu', 'pbkdf2$120000$6b6cc8bbd768494764c2577c8795bbf9$d5f0a9c695ed05a55f3ccfa159fc8c1646a58e88a5d032773361ec43abc67981', '陈宇', '13800000003', 'chenyu@campus.edu.cn', 'USER', 'ACTIVE', 92, '西区 1 号楼', DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 80 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (4, 'zhaolei', 'pbkdf2$120000$6d894f5d08c3f697297164b036f5cce2$e1e6509e856eb7f0bd99311527173b973255969878b195d520ff09c6e39b4c81', '赵磊', '13800000004', 'zhaolei@campus.edu.cn', 'USER', 'ACTIVE', 95, '南区 5 号楼', DATE_SUB(NOW(), INTERVAL 3 DAY), DATE_SUB(NOW(), INTERVAL 70 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (5, 'sunqi', 'pbkdf2$120000$5cda0b171b62689aff9bb9e4f3ca2334$7da7afadc20b37ed957d7795a3092f12918cc5d935556e0f34f7aef600e46e11', '孙琪', '13800000005', 'sunqi@campus.edu.cn', 'USER', 'ACTIVE', 88, '北区 2 号楼', DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 60 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (6, 'wujia', 'pbkdf2$120000$53e48dc10bed471c6a2469b8e0ed4f2b$725e97da88e526e44296aee909d7292dfbaecf98431f6d17c35c538f6273a25f', '吴佳', '13800000006', 'wujia@campus.edu.cn', 'USER', 'ACTIVE', 91, '东区 8 号楼', DATE_SUB(NOW(), INTERVAL 5 DAY), DATE_SUB(NOW(), INTERVAL 45 DAY));
+INSERT IGNORE INTO t_user (id, username, password, nickname, phone, email, role, status, credit_score, campus, last_login_time, create_time)
+VALUES (7, 'baduser', 'pbkdf2$120000$09efb0c74b30b6a78b251b8519fc3bb8$c7e351c2bb01ccd51e074e1c3f99d707d3b2b99a321853fb108d56ad46b18d34', '郑某', '13800000007', 'baduser@campus.edu.cn', 'USER', 'ACTIVE', 55, '西区 6 号楼', DATE_SUB(NOW(), INTERVAL 10 DAY), DATE_SUB(NOW(), INTERVAL 30 DAY));
 
 -- 分类 -------------------------------------------------------
 INSERT IGNORE INTO t_category (id, name, icon, sort, status) VALUES
