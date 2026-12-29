@@ -2,6 +2,7 @@ package com.campus.trade.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import com.campus.trade.common.BizException;
 import com.campus.trade.common.DbUtil;
@@ -40,6 +41,25 @@ public class OrderService {
         return order;
     }
 
+    /**
+     * 订单状态机（完整迁移表）：当前状态 -> 允许流转到的目标状态。
+     * 终态 CANCELLED / REFUNDED 没有后续状态；不在表里的状态不能流向任何目标。
+     * 前端按钮由 nextStatuses() 生成，后端 updateStatus() 再用 allowedTargets() 校验一次，
+     * 防止伪造 targetStatus 绕过界面。
+     */
+    private static final Map<String, List<String>> TRANSITIONS = Map.of(
+            "PENDING_PAYMENT", List.of("PAID", "CANCELLED"),
+            "PAID", List.of("SHIPPED", "REFUNDING", "CANCELLED"),
+            "SHIPPED", List.of("COMPLETED", "REFUNDING"),
+            "REFUNDING", List.of("REFUNDED", "PAID"),
+            "COMPLETED", List.of("REFUNDING")
+    );
+
+    /** 返回某状态允许流转到的目标状态（只读，终态返回空列表） */
+    public static List<String> allowedTargets(String status) {
+        return TRANSITIONS.getOrDefault(status, List.of());
+    }
+
     public List<StatusOption> nextStatuses(Order order) {
         List<StatusOption> options = new ArrayList<>();
         if (order == null || order.getStatus() == null) {
@@ -74,7 +94,7 @@ public class OrderService {
     public void updateStatus(long orderId, String targetStatus, String remark, User operator)
             throws Exception {
         Order order = findById(orderId);
-        boolean allowed = nextStatuses(order).stream().anyMatch(option -> option.getValue().equals(targetStatus));
+        boolean allowed = allowedTargets(order.getStatus()).contains(targetStatus);
         if (!allowed) {
             throw new BizException("当前状态为「" + order.getStatusLabel() + "」，不能流转到该状态");
         }
