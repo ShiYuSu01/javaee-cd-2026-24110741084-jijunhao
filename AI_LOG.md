@@ -121,6 +121,27 @@
   用 MySQL 8.0.46 重新执行 `sql/schema.sql` + `sql/data.sql` 无报错，`t_user` 查询到 7 行（admin、linxia、chenyu、zhaolei、sunqi、wujia、baduser）；
   新仓库提交并推送后，平台两条「JAVA EE课程设计」作业显示最新 commit 与本轮提交一致、`pending`。
 
+### 11. 2026-12-30 · 按第二次评语整改代码
+
+- **prompt 摘要**：老师第二轮评语指出：HealthServlet 未继承 BaseServlet；AuditLogDao.insert 未用 QueryRunner 参数化；
+  订单状态机流转未完整实现；DashboardService 近 7 天订单趋势返回空；提交信息建议统一为“模块: 问题描述”。
+- **AI 输出**：
+  - `HealthServlet` 改为 `extends BaseServlet`（去掉 `HttpServlet` import）；
+  - `AuditLogDao.insert` 改为普通字符串 SQL + `Object[] params` 的 `qr.update(connection, sql, params)`，补 Javadoc；
+  - `OrderService` 抽取 `TRANSITIONS` 静态流转表与 `allowedTargets(status)`，`updateStatus()` 用它校验；
+  - `OrderDao.trend()` 参数化（`INTERVAL ? DAY`），新增 `trendEndingAtLatestOrder()` 回退窗口；
+  - `DashboardService.load()` 在近 7 天无订单时回退到最近订单日期为终点的 7 天窗口，`buildTrend(raw, anchor)` 补 0。
+- **人工核对与修改**：核查发现 `AuditLogDao.insert` 原本已用 QueryRunner 参数化（全 DAO 无 Statement），
+  仅为可读性重写并补注释；状态机 `nextStatuses` 原已覆盖 5 个状态，统一为单一数据源；
+  修复 JDBC 4.2 下 `MAX(datetime)` 返回 `LocalDateTime` 的 ClassCastException（实测时发现）。
+- **验证证据**：
+  - `mvn -B clean package` BUILD SUCCESS（war 29.3 MB）；
+  - `GET /campus-trade-admin/health` → 200，`status:UP`，`database.ok:true`；
+  - `GET /admin/dashboard` → 200，趋势 7 天：10-25:1、10-26:0、10-27:1、10-28:1、10-29:1、10-30:2、10-31:1；
+  - 订单 1004：POST `/admin/orders` targetStatus=PAID → 302；`t_order.status=PAID`、`pay_time=2026-12-30 03:08:17`，
+    `t_audit_log` 新增一条 `action=PAY, before=PENDING_PAYMENT, after=PAID`；
+  - 非法跳转 PAID→COMPLETED → 302 回详情页，状态仍为 PAID（被 Service 拒绝）。
+
 ## 三、AI 建议与基线冲突记录
 
 | # | AI 建议 | 冲突点 | 处置 |

@@ -2,6 +2,18 @@
 
 本项目的变更记录。提交信息遵循 `type: 摘要` 的约定（feat / fix / docs / chore / test）。
 
+## 2026-12-30
+
+### Changed
+- `HealthServlet` 统一继承 `BaseServlet`，与其它 9 个 Servlet 保持一致。
+- `AuditLogDao.insert` 显式使用 `Object[] params` + QueryRunner 参数化查询，并补充说明注释。
+- `OrderService` 抽出静态流转表 `TRANSITIONS` 与 `allowedTargets()`，`updateStatus()` 据此校验（终态 CANCELLED/REFUNDED 不可流转）。
+- `OrderDao.trend()` 改为 `?` 占位参数；新增 `trendEndingAtLatestOrder()` 回退窗口；`DashboardService` 在近 7 天无订单时展示最近有订单的 7 天窗口。
+- 修复 JDBC 4.2 下 `MAX(datetime)` 返回 `LocalDateTime` 的兼容问题。
+
+### Added
+- `docs/10-第二次评语整改说明.md`：逐条评语核查、修改与验证记录。
+
 ## 2026-11-17
 
 ### Added
