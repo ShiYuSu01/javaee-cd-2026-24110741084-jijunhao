@@ -6,9 +6,9 @@ import java.sql.Connection;
 
 import com.campus.trade.common.DbUtil;
 import com.campus.trade.dto.HealthStatus;
+import com.campus.trade.web.BaseServlet;
 
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -18,7 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * 说明：挂在 /health（不在 /admin/* 下），不经过登录过滤器，只暴露版本与连通性，不暴露任何业务数据。
  */
 @WebServlet("/health")
-public class HealthServlet extends HttpServlet {
+public class HealthServlet extends BaseServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
