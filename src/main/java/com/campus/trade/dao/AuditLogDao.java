@@ -26,16 +26,22 @@ public class AuditLogDao {
             FROM t_audit_log
             """;
 
+    /**
+     * 新增审核日志。所有列值均走 PreparedStatement 的 ? 占位参数绑定
+     * （DbUtils QueryRunner 内部使用 PreparedStatement，不拼接任何业务值），
+     * 与其它 DAO 一致，防止 SQL 注入。
+     */
     public void insert(Connection connection, AuditLog log) throws Exception {
-        String sql = """
-                INSERT INTO t_audit_log
-                (biz_type, biz_id, action, operator_id, operator_name,
-                 before_status, after_status, remark, create_time)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
-                """;
-        qr.update(connection, sql, log.getBizType(), log.getBizId(), log.getAction(),
-                log.getOperatorId(), log.getOperatorName(), log.getBeforeStatus(),
-                log.getAfterStatus(), log.getRemark());
+        String sql = "INSERT INTO t_audit_log "
+                + "(biz_type, biz_id, action, operator_id, operator_name, "
+                + "before_status, after_status, remark, create_time) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())";
+        Object[] params = {
+                log.getBizType(), log.getBizId(), log.getAction(),
+                log.getOperatorId(), log.getOperatorName(),
+                log.getBeforeStatus(), log.getAfterStatus(), log.getRemark()
+        };
+        qr.update(connection, sql, params);
     }
 
     public List<AuditLog> findPage(String bizType, String action, String keyword, int offset, int limit)
