@@ -44,7 +44,17 @@ public class DashboardService {
         stats.setResolvedReportCount(reportDao.countResolved());
         data.setStats(stats);
 
-        data.setTrend(buildTrend(orderDao.trend(7)));
+        List<TrendPoint> rawTrend = orderDao.trend(7);
+        LocalDate trendAnchor = LocalDate.now();
+        if (rawTrend.isEmpty()) {
+            // 近 7 天没有订单（例如演示数据下注时间已过期）时，退回到"最近有订单的 7 天窗口"，
+            // 否则 buildTrend 只能补出 7 个 0，图上看起来像"接口返回空数组"。
+            rawTrend = orderDao.trendEndingAtLatestOrder(7);
+            if (!rawTrend.isEmpty()) {
+                trendAnchor = LocalDate.parse(rawTrend.get(rawTrend.size() - 1).getDate());
+            }
+        }
+        data.setTrend(buildTrend(rawTrend, trendAnchor));
         data.setCategories(buildCategoryStats(productDao.categoryStats(), stats.getProductCount()));
         data.setPendingProducts(productDao.findTopPending(5));
         data.setPendingReports(reportDao.findPending(5));
@@ -53,13 +63,13 @@ public class DashboardService {
         return data;
     }
 
-    private List<TrendPoint> buildTrend(List<TrendPoint> raw) {
+    private List<TrendPoint> buildTrend(List<TrendPoint> raw, LocalDate anchor) {
         Map<String, TrendPoint> indexed = new HashMap<>();
         for (TrendPoint point : raw) {
             indexed.put(point.getDate(), point);
         }
         List<TrendPoint> result = new ArrayList<>();
-        LocalDate today = LocalDate.now();
+        LocalDate today = anchor;
         DateTimeFormatter keyFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         DateTimeFormatter labelFormat = DateTimeFormatter.ofPattern("MM-dd");
         for (int i = 6; i >= 0; i--) {

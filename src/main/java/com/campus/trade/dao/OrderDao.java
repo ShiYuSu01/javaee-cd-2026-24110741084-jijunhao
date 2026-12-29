@@ -136,13 +136,42 @@ public class OrderDao {
 
     /**
      * 近 N 天订单量与成交额，供看板柱状图使用。
+     * 天数使用 ? 占位参数传入（PreparedStatement），不拼接 SQL 文本。
      */
     public List<TrendPoint> trend(int days) throws Exception {
         int safeDays = Math.max(1, Math.min(days, 30));
         String sql = "SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS `date`, "
-                + "COUNT(*) AS count, COALESCE(SUM(amount), 0) AS amount "
-                + "FROM t_order WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL " + (safeDays - 1) + " DAY) "
+                + "COUNT(*) AS `count`, COALESCE(SUM(amount), 0) AS `amount` "
+                + "FROM t_order WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL ? DAY) "
                 + "GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d') ORDER BY `date`";
-        return qr.query(sql, new BeanListHandler<>(TrendPoint.class));
+        return qr.query(sql, new BeanListHandler<>(TrendPoint.class), safeDays - 1);
+    }
+
+    /**
+     * 回退查询：当“今天往前 N 天”没有任何订单时（如演示数据的下单日期已过去），
+     * 以最近一笔订单的日期为终点，取包含该日在内的 N 天窗口。
+     * 返回按日期升序的统计行；仍无任何订单时返回空列表，由 Service 补零。
+     */
+    public List<TrendPoint> trendEndingAtLatestOrder(int days) throws Exception {
+        int safeDays = Math.max(1, Math.min(days, 30));
+        Object latestValue = qr.query("SELECT MAX(create_time) FROM t_order", new ScalarHandler<>());
+        if (latestValue == null) {
+            return new ArrayList<>();
+        }
+        // JDBC 4.2 下 MAX(datetime) 可能返回 LocalDateTime，也可能返回 Timestamp，这里统一转成 Timestamp
+        java.sql.Timestamp latest;
+        if (latestValue instanceof java.sql.Timestamp ts) {
+            latest = ts;
+        } else if (latestValue instanceof java.time.LocalDateTime ldt) {
+            latest = java.sql.Timestamp.valueOf(ldt);
+        } else {
+            latest = java.sql.Timestamp.valueOf(latestValue.toString());
+        }
+        String sql = "SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS `date`, "
+                + "COUNT(*) AS `count`, COALESCE(SUM(amount), 0) AS `amount` "
+                + "FROM t_order WHERE create_time >= DATE_SUB(DATE(?), INTERVAL ? DAY) "
+                + "AND create_time < DATE_ADD(DATE(?), INTERVAL 1 DAY) "
+                + "GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d') ORDER BY `date`";
+        return qr.query(sql, new BeanListHandler<>(TrendPoint.class), latest, safeDays - 1, latest);
     }
 }
