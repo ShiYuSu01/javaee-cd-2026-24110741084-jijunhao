@@ -61,6 +61,15 @@ public abstract class BaseServlet extends HttpServlet {
         }
     }
 
+    /**
+     * 列表页统一页码校验：缺省、非数字、0、负数都按第 1 页处理。
+     * 业务层还会把超过总页数的值收敛到最后一页；分页大小由各个 Servlet
+     * 固定传入并限制上限，SQL 中用 ? 绑定 LIMIT / OFFSET。
+     */
+    protected int pageParam(HttpServletRequest req) {
+        return Math.max(1, intParam(req, "page", 1));
+    }
+
     protected long longParam(HttpServletRequest req, String name, long defaultValue) {
         try {
             return Long.parseLong(param(req, name));

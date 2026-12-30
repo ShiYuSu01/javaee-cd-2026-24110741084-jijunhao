@@ -42,7 +42,7 @@ public class UserServlet extends BaseServlet {
         String keyword = param(req, "keyword");
         String role = param(req, "role");
         String status = param(req, "status");
-        int page = intParam(req, "page", 1);
+        int page = pageParam(req);
         String base = req.getContextPath() + "/admin/users";
         String url = WebUtil.url(base, WebUtil.params(
                 "action", "list", "keyword", keyword, "role", role, "status", status));

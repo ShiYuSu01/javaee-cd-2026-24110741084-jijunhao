@@ -51,7 +51,7 @@ public class OrderServlet extends BaseServlet {
     private void showList(HttpServletRequest req, HttpServletResponse resp) throws Exception {
         String keyword = param(req, "keyword");
         String status = param(req, "status");
-        int page = intParam(req, "page", 1);
+        int page = pageParam(req);
         String base = req.getContextPath() + "/admin/orders";
         String url = WebUtil.url(base, WebUtil.params(
                 "action", "list", "keyword", keyword, "status", status));

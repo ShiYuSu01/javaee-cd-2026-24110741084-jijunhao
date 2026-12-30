@@ -27,7 +27,7 @@ public class AuditLogServlet extends BaseServlet {
             String bizType = param(req, "bizType");
             String action = param(req, "logAction");
             String keyword = param(req, "keyword");
-            int page = intParam(req, "page", 1);
+            int page = pageParam(req);
             String base = req.getContextPath() + "/admin/audit-logs";
             String url = WebUtil.url(base, WebUtil.params(
                     "bizType", bizType, "logAction", action, "keyword", keyword));

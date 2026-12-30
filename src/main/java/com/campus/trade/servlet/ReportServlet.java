@@ -52,7 +52,7 @@ public class ReportServlet extends BaseServlet {
         String keyword = param(req, "keyword");
         String status = param(req, "status");
         String targetType = param(req, "targetType");
-        int page = intParam(req, "page", 1);
+        int page = pageParam(req);
         String base = req.getContextPath() + "/admin/reports";
         String url = WebUtil.url(base, WebUtil.params(
                 "action", "list", "keyword", keyword, "status", status, "targetType", targetType));

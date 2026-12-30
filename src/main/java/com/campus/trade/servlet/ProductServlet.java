@@ -47,7 +47,7 @@ public class ProductServlet extends BaseServlet {
         String status = param(req, "status");
         long categoryIdValue = longParam(req, "categoryId", 0);
         Long categoryId = categoryIdValue > 0 ? categoryIdValue : null;
-        int page = intParam(req, "page", 1);
+        int page = pageParam(req);
         String base = req.getContextPath() + "/admin/products";
         String url = WebUtil.url(base, WebUtil.params(
                 "action", "list",
