@@ -142,6 +142,30 @@
     `t_audit_log` 新增一条 `action=PAY, before=PENDING_PAYMENT, after=PAID`；
   - 非法跳转 PAID→COMPLETED → 302 回详情页，状态仍为 PAID（被 Service 拒绝）。
 
+### 12. 2026-12-30 · 第三次评语逐条核查与分页入口统一
+
+- **prompt 摘要**：第三轮评语指出 8 个代码/接口问题：HealthServlet 未继承 BaseServlet、AuditLogDao.insert 仍拼接 SQL、
+  订单状态机允许 CANCELLED→COMPLETED、举报信用扣分未更新、看板最近订单缺 buyerName、
+  商品审核缺审核人、PageHelper 分页参数未校验、OrderService.changeStatus 事务未包含日志；
+  同时给出 Filter 链、状态机、PBKDF2 和 DbUtils 事务的答辩准备提示。
+- **AI 输出 / 人工核查**：逐项对照当前 `1cfdbab` 源码后确认，前两项是上一轮已修复的问题
+  （`HealthServlet extends BaseServlet`、`AuditLogDao.insert` 使用 `Object[] params`）；
+  订单状态机的 `TRANSITIONS` 不包含 `CANCELLED/REFUNDED`，`updateStatus()` 先校验 `allowedTargets()`；
+  `ReportService.handle()` 的 WARN 分支调用 `UserDao.updateCredit(..., -5)`；
+  `DashboardData.getRecentOrders()` 返回 `List<Order>`，`OrderDao` 已映射 `buyerName`；
+  `ProductService.audit()` 写 `ProductDao.audit(..., auditBy)` 和含操作人的日志；
+  项目没有 PageHelper、`getRecentOrders` 的 Service 方法、`/product/approve`、`OrderService.changeStatus`。
+- **采纳并修改**：接受“统一分页参数校验”的建议，在 `BaseServlet` 新增 `pageParam()`（缺省、非数字、0、负数都按第 1 页），
+  5 个列表 Servlet 统一调用；Service 的末页收敛和 DAO 的 `LIMIT ? OFFSET ?` 保持不变。
+- **验证证据**：
+  - `mvn -B -q -o clean package` → exit 0，war 约 29.3 MB；
+  - 部署后 `GET /health` → 200，`status=UP`、`database.ok=true`；`POST /login` → 302 到 `/admin/dashboard`；
+  - 非法页码 `page=-5/abc/999999`（商品、订单、举报、用户、日志）全部返回 200；
+  - 订单 1005 `CANCELLED → COMPLETED` 被拒绝，状态仍为 CANCELLED，审计日志数保持 12；
+  - 举报 #2 执行 `RESOLVED + WARN`：用户 #7 信用分 55 → 50，新增 REPORT/HANDLE、USER/WARN 两条日志；测试数据已恢复；
+  - 商品 #1 执行审核通过：`audit_by=1`、`audit_time` 写入，日志 `PRODUCT #1 APPROVE / operator_name=平台管理员`；测试数据已恢复；
+  - 扫描 13 处 `DbUtil.inTransaction`，全部包含 `auditLogDao.insert`；详见 `docs/11-第三次评语核查与整改说明.md`。
+
 ## 三、AI 建议与基线冲突记录
 
 | # | AI 建议 | 冲突点 | 处置 |

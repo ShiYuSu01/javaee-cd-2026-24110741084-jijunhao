@@ -10,9 +10,11 @@
 - `OrderService` 抽出静态流转表 `TRANSITIONS` 与 `allowedTargets()`，`updateStatus()` 据此校验（终态 CANCELLED/REFUNDED 不可流转）。
 - `OrderDao.trend()` 改为 `?` 占位参数；新增 `trendEndingAtLatestOrder()` 回退窗口；`DashboardService` 在近 7 天无订单时展示最近有订单的 7 天窗口。
 - 修复 JDBC 4.2 下 `MAX(datetime)` 返回 `LocalDateTime` 的兼容问题。
+- `BaseServlet` 新增 `pageParam()` 统一校验页码（缺省、非数字、0、负数按第 1 页）；5 个列表 Servlet 统一使用，Service 仍做上限/末页收敛，DAO 继续使用 `LIMIT ? OFFSET ?` 参数化。
 
 ### Added
 - `docs/10-第二次评语整改说明.md`：逐条评语核查、修改与验证记录。
+- `docs/11-第三次评语核查与整改说明.md`：逐条核查 8 项评语、实测证据、事务块扫描与答辩准备提示核查。
 
 ## 2026-11-17
 
